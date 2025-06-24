@@ -1,0 +1,48 @@
+all:
+  children:
+    prometheus_server:
+      hosts:
+        localhost:
+          ansible_connection: local
+
+    webgrp:
+      hosts:
+        ubnweb1:
+          ansible_host: 192.168.56.20
+          ansible_user: vagrant
+        ubnweb2:
+          ansible_host: 192.168.56.25
+          ansible_user: vagrant
+
+    dbgrp:
+      hosts:
+        ubndb:
+          ansible_host: 192.168.56.30
+          ansible_user: vagrant
+
+    centgrp:
+      hosts:
+        centos:
+          ansible_host: 192.168.56.35
+          ansible_user: vagrant
+
+#[webgrp]
+#ubnweb1 ansible_host=192.168.56.20 ansible_user=vagrant
+#ubnweb2 ansible_host=192.168.56.25 ansible_user=vagrant
+#
+#[dbgrp]
+#ubndb ansible_host=192.168.56.30 ansible_user=vagrant
+#
+#[centgrp]
+#centos ansible_host=192.168.56.35 ansible_user=vagrant
+
+#[dc_ohio:children]
+#webgrp
+#dbgrp
+#
+
+
+
+
+
+ 

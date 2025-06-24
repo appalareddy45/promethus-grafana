@@ -1,0 +1,39 @@
+- hosts: all
+  become: yes
+  tasks:
+    - name: Copy Node Exporter Tarball from Prometheus Server
+      copy:
+        src: "/root/prometheus-exercise/node_exporter-1.9.1.linux-amd64.tar.gz"
+        dest: "/tmp/node_exporter.tar.gz"
+
+    - name: Extract Node Exporter
+      ansible.builtin.unarchive:
+        src: "/tmp/node_exporter.tar.gz"
+        dest: "/tmp/"
+        remote_src: yes
+
+    - name: Move Node Exporter Binary to /usr/local/bin/
+      command: mv /tmp/node_exporter-1.9.1.linux-amd64/node_exporter /usr/local/bin/
+
+    - name: Ensure Node Exporter runs on boot
+      copy:
+        dest: "/etc/systemd/system/node_exporter.service"
+        content: |
+          [Unit]
+          Description=Node Exporter
+          After=network.target
+
+          [Service]
+          ExecStart=/usr/local/bin/node_exporter
+          Restart=always
+          User=root
+
+          [Install]
+          WantedBy=multi-user.target
+
+    - name: Enable and Start Node Exporter
+      systemd:
+        name: node_exporter
+        state: started
+        enabled: yes
+

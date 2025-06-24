@@ -1,0 +1,45 @@
+- name: Cleanup Prometheus from remote nodes
+  hosts: all
+  become: yes
+  tasks:
+
+    - name: Stop and disable Prometheus service
+      ansible.builtin.systemd:
+        name: prometheus
+        state: stopped
+        enabled: no
+      ignore_errors: yes
+
+    - name: Remove Prometheus service file
+      ansible.builtin.file:
+        path: /etc/systemd/system/prometheus.service
+        state: absent
+
+    - name: Reload systemd daemon
+      ansible.builtin.systemd:
+        daemon_reload: yes
+
+    - name: Remove Prometheus directories
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - /opt/prometheus
+        - /etc/prometheus
+        - /var/lib/prometheus
+
+    - name: Remove Prometheus binaries
+      ansible.builtin.file:
+        path: "/usr/local/bin/{{ item }}"
+        state: absent
+      loop:
+        - prometheus
+        - promtool
+
+    - name: Remove Prometheus user
+      ansible.builtin.user:
+        name: prometheus
+        state: absent
+        remove: yes
+      ignore_errors: yes
+
